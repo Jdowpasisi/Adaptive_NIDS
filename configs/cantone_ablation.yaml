@@ -1,0 +1,25 @@
+# Ablation of the design choices of Cantone, Marrocco & Bria (2024) on LycoS17 <-> LycoS18 (track cic77).
+# Each variant is an ordinary C5 harness run (src/xnids/analysis/cantone.py lists the data.* options).
+# Run: python scripts/cantone_ablation.py            (resumable; finished (config hash, seed) runs are skipped)
+study: cantone
+experiment: cantone_ablation
+track: cic77
+pairs: [[lycos17, lycos18], [lycos18, lycos17]]      # [source, target]; the source itself is the within cell
+models:                          # Cantone's four classifiers -> seeds. LDA and XGBoost train deterministically
+  lda: [0]                       # (their seeds coincide, see the model cards), so one seed each; RF is the
+  dt: [0, 1, 2]                  # slowest model on a laptop, so one seed
+  rf: [0]
+  xgb: [0]
+max_rows_per_split: 300000       # C6 uses 2M; this keeps the study to one night on a laptop. Every variant is
+                                 # compared with a baseline re-run at this same size, never with the C6 numbers
+mrmr:
+  ks: [1, 2, 3, 4, 5, 10, 20]    # Cantone et al. Figs. 3-4
+  n_bins: 32                     # quantile bins for the mutual-information estimate
+  max_rows: 200000               # source-train rows used to rank (sampled with the seed below)
+  seed: 0
+undersample_ratio: 10            # benign : attack, Cantone et al.'s single-attack setting
+grouped_undersample_ratio: 1     # grouped task: LycoS17 / 18 already have < 10 benign per attack (about 3:1 and
+                                 # 2:1), so 10:1 removes nothing there; 1:1 tests resampling vs class weights
+# single-attack task: families present in BOTH datasets (LycoS18 has no Recon / PortScan)
+families: [DoS, DDoS, BruteForce, WebAttack, Bot/Backdoor]
+single_attack_mrmr_k: 2          # Cantone et al. ran single-attack with the top-2 mRMR features

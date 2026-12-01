@@ -5,7 +5,7 @@ UV     ?= $(shell command -v uv || echo $(HOME)/.local/bin/uv)
 export PYTHONPATH := $(CURDIR)/src
 export MLFLOW_DISABLE_AGENT_HINT := 1
 
-.PHONY: setup lock test lint fmt mlflow smoke ingest tracks bridge split check-splits advval train matrix backup api dashboard reproduce
+.PHONY: setup lock test lint fmt mlflow smoke ingest tracks bridge split check-splits advval train matrix backup api dashboard reproduce cantone
 
 setup:            ## create the venv and install pinned deps + the package
 	$(UV) venv $(VENV) --python 3.11 --allow-existing
@@ -85,6 +85,9 @@ demo:             ## C16: fresh API + dashboard (http://localhost:8501); press "
 	$(PY) scripts/run_demo.py
 rehearse:         ## C16: run the 5-minute demo script 3x through the real dashboard (AppTest) -> c16_rehearsals.csv
 	$(PY) scripts/rehearse_demo.py
+cantone:          ## Cantone et al. ablation on LycoS17 <-> 18 (resumable; fast models first) -> reports/*/cantone_*
+	$(PY) scripts/cantone_ablation.py --models lda,dt
+	$(PY) scripts/cantone_ablation.py
 reproduce:        ## C18: the whole pipeline, stage by stage, resumable (docs/REPRODUCE.md); STAGES='c6 c7' for a subset
 	bash scripts/reproduce.sh $(STAGES)
 tables:           ## C18: rebuild every MLflow-backed table / figure + PROVENANCE.csv (~3 min, no training)

@@ -13,6 +13,7 @@ Nothing about any target is seen before step 5.
 
 import logging
 import time
+import zlib
 from dataclasses import dataclass
 
 import mlflow
@@ -21,6 +22,7 @@ import pandas as pd
 import polars as pl
 
 from xnids.adapt.scaling import DomainRankNorm
+from xnids.analysis.cantone import MinMaxNorm, undersample_mask
 from xnids.data import schema
 from xnids.data.split import dev_subsample
 from xnids.eval import metrics
@@ -41,6 +43,13 @@ class Split:
     row_id: np.ndarray
     family: np.ndarray
 
+    def subset(self, mask: np.ndarray) -> "Split":
+        return Split(self.X.filter(pl.Series(mask)), self.y[mask], self.row_id[mask], self.family[mask])
+
+
+# per-domain normalisers (C7 rank variant, Cantone MinMax); "minmax_source" fits one MinMax on source train only
+DOMAIN_NORMS = {"rank": DomainRankNorm, "minmax": MinMaxNorm, "minmax_source": MinMaxNorm}
+
 
 def split_file(dataset: str, variant: str | None = None):
     """data/splits/{dataset}.parquet, or {dataset}__{variant}.parquet for a split variant (e.g. the H2 control)."""
@@ -48,14 +57,17 @@ def split_file(dataset: str, variant: str | None = None):
 
 
 def load_split(dataset: str, track: str, split: str, max_rows: int | None = None, min_per_family: int = 5000,
-               dev_seed: int = 0, variant: str | None = None) -> Split:
+               dev_seed: int = 0, variant: str | None = None, attack_family: str | None = None) -> Split:
+    """attack_family: keep only benign rows and that family's attacks (Cantone single-attack task)."""
     feats = schema.features(track)
     rows = pl.scan_parquet(split_file(dataset, variant)).filter(pl.col("split") == split).select("row_id")
     if max_rows:
         fam = pl.scan_parquet(tracks.processed_path(dataset, track)).select("row_id", "family")
         rows = dev_subsample(rows.join(fam, on="row_id"), max_rows, min_per_family, dev_seed).select("row_id")
-    df = (pl.scan_parquet(tracks.processed_path(dataset, track)).join(rows, on="row_id")
-          .select("row_id", "y", "family", *feats).sort("row_id").collect())
+    lf = pl.scan_parquet(tracks.processed_path(dataset, track)).join(rows, on="row_id")
+    if attack_family:
+        lf = lf.filter((pl.col("y") == 0) | (pl.col("family") == attack_family))
+    df = lf.select("row_id", "y", "family", *feats).sort("row_id").collect()
     return Split(df.select(feats), df["y"].to_numpy(), df["row_id"].to_numpy(), df["family"].to_numpy())
 
 
@@ -101,26 +113,36 @@ def run_one(cfg: dict, seed_: int) -> dict:
     mr, mpf, dseed = d.get("max_rows_per_split"), d.get("min_per_family", 5000), d.get("dev_seed", 0)
     variant = d.get("split_variant")
     drop = list(d.get("drop_features") or [])          # C7 ablation: features removed before preprocessing
-    norm = d.get("domain_norm")                         # C7 normalisation variant: "rank" or None
+    keep = list(d.get("keep_features") or [])          # Cantone ablation: train on these features only (mRMR)
+    norm = d.get("domain_norm")                         # "rank" (C7), "minmax" / "minmax_source" (Cantone) or None
+    fam = d.get("attack_family")                        # Cantone single-attack task: benign + this family only
+    under = d.get("undersample")                        # Cantone: {ratio: 10, splits: [train, ...]}
     h = config.cfg_hash(cfg)
+    if norm is not None and norm not in DOMAIN_NORMS:
+        raise ValueError(f"unknown domain_norm {norm!r}")
 
     def feats(x: pl.DataFrame) -> pl.DataFrame:
-        return x.drop([c for c in drop if c in x.columns])
+        x = x.drop([c for c in drop if c in x.columns])
+        return x.select(keep) if keep else x
+
+    def load(ds: str, split: str) -> Split:
+        sp = load_split(ds, track, split, mr, mpf, dseed, variant, fam)
+        if under and split in under.get("splits", ["train"]):     # a fresh draw per seed, split and dataset
+            sp = sp.subset(undersample_mask(sp.y, under["ratio"], seed_ * 1000 + zlib.crc32(f"{ds}/{split}".encode())))
+        return sp
     seed.set_seed(seed_)
     with log.start_run(cfg, seed=seed_, experiment=cfg.get("experiment", "train"),
                        run_name=f"{mc['name']}-{track}-{source}",
                        tags={"model": mc["name"], "track": track, "source": source,
                              "study": cfg.get("study", "main")}) as run:
         t0 = time.time()
-        tr, va = (load_split(source, track, s, mr, mpf, dseed, variant) for s in ("train", "val"))
+        tr, va = (load(source, s) for s in ("train", "val"))
         pre = Preprocessor().fit(feats(tr.X))
         Xtr, Xva = pre.transform(feats(tr.X)), pre.transform(feats(va.X))
         src_norm = None
-        if norm == "rank":
-            src_norm = DomainRankNorm().fit(Xtr)
+        if norm is not None:
+            src_norm = DOMAIN_NORMS[norm]().fit(Xtr)
             Xtr, Xva = src_norm.transform(Xtr), src_norm.transform(Xva)
-        elif norm is not None:
-            raise ValueError(f"unknown domain_norm {norm!r}")
         mlflow.log_params({"n_train": len(Xtr), "n_val": len(Xva), "n_features": Xtr.shape[1],
                            "dropped_constant": ",".join(pre.dropped_constant)[:500]})
         model, grid_tab, chosen = select_on_val(mc["name"], mc.get("params", {}), mc.get("grid", []), seed_,
@@ -137,18 +159,20 @@ def run_one(cfg: dict, seed_: int) -> dict:
 
         rows = []
         for tgt in d["targets"]:
-            te = load_split(tgt, track, "test", mr, mpf, dseed, variant)
+            te = load(tgt, "test")
             Xte = pre.transform(feats(te.X))
-            if src_norm is not None:     # each domain through its own CDF, fit on its unlabelled train pool
-                tn = src_norm if tgt == source else DomainRankNorm().fit(
-                    pre.transform(feats(load_split(tgt, track, "train", mr, mpf, dseed, variant).X)))
+            if src_norm is not None:     # per-domain: each domain fit on its own unlabelled train pool
+                tn = src_norm if tgt == source or norm == "minmax_source" else DOMAIN_NORMS[norm]().fit(
+                    pre.transform(feats(load_split(tgt, track, "train", mr, mpf, dseed, variant, fam).X)))
                 Xte = tn.transform(Xte)
             s = model.score(Xte)
             ev = metrics.evaluate(te.y, s, thr, dr)
+            fpr05, dr05 = metrics.rates(te.y, s, 0.5)          # Cantone et al. report the default 0.5 cut
             mlflow.log_metrics({f"{tgt}/{k}": v for k, v in ev.items() if k in METRIC_KEYS})
             rows.append({"cfg_hash": h, "run_id": run.info.run_id, "model": mc["name"], "track": track,
                          "source": source, "target": tgt, "kind": "within" if tgt == source else "cross",
-                         "seed": seed_, "threshold": thr, **ev})
+                         "seed": seed_, "threshold": thr, **ev,
+                         "mcc_at_05": metrics.mcc(te.y, s, 0.5), "fpr_at_05": fpr05, "dr_at_05": dr05})
             log.log_df_artifact(pd.DataFrame({"row_id": te.row_id, "score": s.astype(np.float32), "y": te.y}),
                                 f"scores_{tgt}.parquet")
             LOG.info("%s %s->%s seed %d: FPR %.4f at DR %.4f (oracle FPR %.4f) PR-AUC %.4f MCC %.4f", mc["name"],
