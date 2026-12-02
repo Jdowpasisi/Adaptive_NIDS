@@ -9,11 +9,20 @@ from pathlib import Path
 
 import httpx
 
+from xnids.live.auth import ENV_ANALYST_KEY, ENV_REPLAY_KEY, generate_key
 from xnids.utils import paths
 
 
 class ApiServer:
-    def __init__(self, live_dir: Path, port: int = 8000, fresh: bool = True, overrides: dict | None = None) -> None:
+    def __init__(
+        self,
+        live_dir: Path,
+        port: int = 8000,
+        fresh: bool = True,
+        overrides: dict | None = None,
+        replay_key: str | None = None,
+        analyst_key: str | None = None,
+    ) -> None:
         self.live_dir, self.port = Path(live_dir), port
         if fresh:
             shutil.rmtree(self.live_dir, ignore_errors=True)
@@ -25,10 +34,17 @@ class ApiServer:
         self.cfg_path = self.live_dir / "live.yaml"
         self.cfg_path.write_text("\n".join(lines) + "\n")
         self.url = f"http://127.0.0.1:{port}"
+        self.replay_key = replay_key or os.environ.get(ENV_REPLAY_KEY) or generate_key()
+        self.analyst_key = analyst_key or os.environ.get(ENV_ANALYST_KEY) or generate_key()
         self.proc = None
 
     def __enter__(self) -> "ApiServer":
-        env = os.environ | {"DG_LIVE_CONFIG": str(self.cfg_path), "PYTHONPATH": str(paths.REPO / "src")}
+        env = os.environ | {
+            "DG_LIVE_CONFIG": str(self.cfg_path),
+            "PYTHONPATH": str(paths.REPO / "src"),
+            ENV_REPLAY_KEY: self.replay_key,
+            ENV_ANALYST_KEY: self.analyst_key,
+        }
         log = open(self.live_dir / "api.log", "w")  # noqa: SIM115
         self.proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "xnids.live.api:app", "--port", str(self.port),
                                       "--log-level", "warning"], env=env, stdout=log, stderr=log)

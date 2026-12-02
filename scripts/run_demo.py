@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 
+from xnids.live.auth import ENV_ANALYST_KEY, ENV_REPLAY_KEY
 from xnids.live.server import ApiServer
 from xnids.utils import paths
 
@@ -23,7 +24,13 @@ def main() -> None:
     args = ap.parse_args()
     with ApiServer(paths.REPO / "data/live/demo", args.port) as srv:
         print(f"API {srv.url} (state in data/live/demo); dashboard http://localhost:{args.ui_port}", flush=True)
-        env = os.environ | {"DG_API": srv.url, "PYTHONPATH": str(paths.REPO / "src")}
+        print(f"Auth enabled — replay key: {srv.replay_key} | analyst key: {srv.analyst_key}", flush=True)
+        env = os.environ | {
+            "DG_API": srv.url,
+            "PYTHONPATH": str(paths.REPO / "src"),
+            ENV_REPLAY_KEY: srv.replay_key,
+            ENV_ANALYST_KEY: srv.analyst_key,
+        }
         try:
             subprocess.run([sys.executable, "-m", "streamlit", "run", str(paths.REPO / "dashboard/app.py"),
                             "--server.port", str(args.ui_port), "--server.address", args.address,

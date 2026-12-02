@@ -18,13 +18,17 @@ import httpx
 import numpy as np
 import polars as pl
 
+from xnids.live.auth import ENV_ANALYST_KEY, ENV_REPLAY_KEY
 from xnids.utils import paths
 
 
 class DashboardData:
-    def __init__(self, api: str | None = None) -> None:
+    def __init__(self, api: str | None = None, api_key: str | None = None) -> None:
         self.api = (api or os.environ.get("DG_API", "http://127.0.0.1:8000")).rstrip("/")
-        self.http = httpx.Client(base_url=self.api, timeout=10)
+        self.api_key = api_key if api_key is not None else os.environ.get(ENV_ANALYST_KEY)
+        self.last_status: int | None = None
+        headers = {"X-API-Key": self.api_key} if self.api_key else {}
+        self.http = httpx.Client(base_url=self.api, headers=headers, timeout=10)
         self._live_dir: Path | None = None
         self._oracle = None
         self._last_rowid = 0
@@ -32,10 +36,18 @@ class DashboardData:
                                              "n": pl.Int64, "alerts": pl.Int64, "benign": pl.Int64,
                                              "fp": pl.Int64, "attacks": pl.Int64, "tp": pl.Int64})
 
+    def set_api_key(self, api_key: str | None) -> None:
+        if api_key == self.api_key:
+            return
+        self.api_key = api_key
+        headers = {"X-API-Key": self.api_key} if self.api_key else {}
+        self.http = httpx.Client(base_url=self.api, headers=headers, timeout=10)
+
     # ---------------------------------------------------------------- API
     def get(self, path: str, **params):
         try:
             r = self.http.get(path, params=params)
+            self.last_status = r.status_code
             return r.json() if r.status_code == 200 else None
         except httpx.TransportError:
             return None
@@ -180,8 +192,11 @@ class DashboardData:
                "--run-dir", str(d.relative_to(paths.REPO) if d.is_relative_to(paths.REPO) else d),
                "--rate-schedule", f"0:{rate_a},{n_a}:{rate_b}"]
         log = open(d / "replay.log", "w")  # noqa: SIM115
-        p = subprocess.Popen(cmd, cwd=paths.REPO, stdout=log, stderr=log,
-                             env=os.environ | {"PYTHONPATH": str(paths.REPO / "src")})
+        env = os.environ | {"PYTHONPATH": str(paths.REPO / "src")}
+        env.pop(ENV_ANALYST_KEY, None)                 # least privilege: replay worker only holds replay key
+        if os.environ.get(ENV_REPLAY_KEY):
+            env[ENV_REPLAY_KEY] = os.environ[ENV_REPLAY_KEY]
+        p = subprocess.Popen(cmd, cwd=paths.REPO, stdout=log, stderr=log, env=env)
         (d / "pid").write_text(str(p.pid))
         return p.pid
 

@@ -15,6 +15,7 @@ import altair as alt
 import polars as pl
 import streamlit as st
 
+from xnids.live.auth import ENV_ANALYST_KEY
 from xnids.live.dashboard_data import DashboardData
 from xnids.utils import paths
 
@@ -56,6 +57,17 @@ with st.sidebar:
         st.error(f"Detector API not reachable at {api}")
         st.stop()
     st.caption(f"API {api}")
+    if h.get("auth_enabled"):
+        key_val = st.text_input(
+            "🔑 API key (analyst)",
+            value=os.environ.get(ENV_ANALYST_KEY, ""),
+            type="password",
+            key="api_key_input",
+            help="Sent as X-API-Key. Try clearing it or pasting a replay-only key to test 401/403 enforcement.",
+        )
+        D.set_api_key(key_val.strip() or None)
+        if D.get("/models") is None and D.last_status in (401, 403):
+            st.error(f"Auth blocked ({D.last_status}): invalid key or insufficient role for analyst view.")
     st.markdown("**Replay control**")
     c1, c2 = st.columns(2)
     rate_a = c1.number_input("segment A flows/s", 100, 20000, 2000, 100, key="rate_a")
@@ -306,7 +318,7 @@ def audit_page() -> None:
         st.info("Audit log is empty.")
         return
     icon = {"drift_alert": "⚠️", "recommendation": "💡", "adapt": "🛠️", "gate_check": "🧪", "promote": "✅",
-            "promote_refused": "⛔", "reject": "✖", "rollback": "↩", "service_start": "▶", "adapt_failed": "❗"}
+            "promote_refused": "⛔", "reject": "✖", "rollback": "↩", "service_start": "▶", "adapt_failed": "❗", "auth_denied": "🔒"}
     rows = [{"time": ts(x["ts"]), "event": f"{icon.get(x['kind'], '•')} {x['kind']}", "who": x["actor"],
              "from": short(x["version_from"]), "to": short(x["version_to"]), "reason": x["reason"]} for x in a]
     st.dataframe(pl.DataFrame(rows), hide_index=True, width="stretch", height=520)

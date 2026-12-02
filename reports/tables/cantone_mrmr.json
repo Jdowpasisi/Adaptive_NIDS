@@ -1,0 +1,1484 @@
+{
+ "params": {
+  "track": "cic77",
+  "max_rows_per_split": 300000,
+  "ks": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   10,
+   20
+  ],
+  "n_bins": 32,
+  "max_rows": 200000,
+  "seed": 0
+ },
+ "rankings": {
+  "lycos17|all": [
+   {
+    "feature": "bwd_pkt_len_mean",
+    "relevance": 0.42206218809397467,
+    "redundancy": 0.0,
+    "score": 0.42206218809397467
+   },
+   {
+    "feature": "fwd_bulk_rate_mean",
+    "relevance": 0.00811938266486181,
+    "redundancy": 0.008460957046585567,
+    "score": -0.0003415743817237575
+   },
+   {
+    "feature": "flag_rst",
+    "relevance": 0.06703599516106304,
+    "redundancy": 0.07003422001765952,
+    "score": -0.002998224856596482
+   },
+   {
+    "feature": "dst_port",
+    "relevance": 0.3333726065741508,
+    "redundancy": 0.2978332038056627,
+    "score": 0.035539402768488104
+   },
+   {
+    "feature": "idle_max",
+    "relevance": 0.03188190556014978,
+    "redundancy": 0.047062451158099775,
+    "score": -0.015180545597949992
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.11014129240863091,
+    "redundancy": 0.11988554215024469,
+    "score": -0.00974424974161378
+   },
+   {
+    "feature": "fwd_pkt_len_mean",
+    "relevance": 0.2893926244675523,
+    "redundancy": 0.2769634201605471,
+    "score": 0.012429204307005226
+   },
+   {
+    "feature": "fwd_bulk_bytes_mean",
+    "relevance": 0.0017775187243206543,
+    "redundancy": 0.017281135729567458,
+    "score": -0.015503617005246804
+   },
+   {
+    "feature": "fwd_tcp_init_win_bytes",
+    "relevance": 0.24260211624831576,
+    "redundancy": 0.25196203605727296,
+    "score": -0.009359919808957201
+   },
+   {
+    "feature": "fwd_bulk_pkt_mean",
+    "relevance": 0.004056841259064772,
+    "redundancy": 0.03039779327179269,
+    "score": -0.026340952012727917
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.11709692036774255,
+    "redundancy": 0.14119898620565835,
+    "score": -0.024102065837915798
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.039859909087371935,
+    "redundancy": 0.06212807362736874,
+    "score": -0.022268164539996804
+   },
+   {
+    "feature": "bwd_tcp_init_win_bytes",
+    "relevance": 0.3065728762903078,
+    "redundancy": 0.31100739225918433,
+    "score": -0.004434515968876507
+   },
+   {
+    "feature": "iat_min",
+    "relevance": 0.11838508244025622,
+    "redundancy": 0.1474448445931721,
+    "score": -0.029059762152915863
+   },
+   {
+    "feature": "bwd_pkt_len_std",
+    "relevance": 0.28168110705863725,
+    "redundancy": 0.31258312998458715,
+    "score": -0.0309020229259499
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.020601648125836945,
+    "redundancy": 0.05970404162424578,
+    "score": -0.039102393498408834
+   },
+   {
+    "feature": "pkt_len_mean",
+    "relevance": 0.3998717985526601,
+    "redundancy": 0.4413337189679139,
+    "score": -0.04146192041525382
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.02333557528805423,
+    "redundancy": 0.0745655868666768,
+    "score": -0.05123001157862257
+   },
+   {
+    "feature": "ip_prot",
+    "relevance": 0.17342335058675004,
+    "redundancy": 0.23152176864569846,
+    "score": -0.058098418058948414
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.0379629718427064,
+    "redundancy": 0.10645656288409978,
+    "score": -0.06849359104139338
+   }
+  ],
+  "lycos17|DoS": [
+   {
+    "feature": "bwd_pkt_len_std",
+    "relevance": 0.3107744163995581,
+    "redundancy": 0.0,
+    "score": 0.3107744163995581
+   },
+   {
+    "feature": "fwd_bulk_rate_mean",
+    "relevance": 0.003984353404018509,
+    "redundancy": 0.006843477480005835,
+    "score": -0.002859124075987326
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.1713635331657561,
+    "redundancy": 0.16485149685656028,
+    "score": 0.006512036309195807
+   },
+   {
+    "feature": "fwd_pkt_len_mean",
+    "relevance": 0.18284081200701927,
+    "redundancy": 0.17958243980480035,
+    "score": 0.0032583722022189177
+   },
+   {
+    "feature": "fwd_bulk_bytes_mean",
+    "relevance": 6.581073485389943e-06,
+    "redundancy": 0.025929600719415462,
+    "score": -0.025923019645930072
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.1642363871629255,
+    "redundancy": 0.1823261221543151,
+    "score": -0.018089734991389606
+   },
+   {
+    "feature": "bwd_tcp_init_win_bytes",
+    "relevance": 0.2277729728266487,
+    "redundancy": 0.24822734310288772,
+    "score": -0.020454370276239003
+   },
+   {
+    "feature": "fwd_bulk_pkt_mean",
+    "relevance": 0.00044972212119353053,
+    "redundancy": 0.03432541966288806,
+    "score": -0.03387569754169453
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.0124748069039162,
+    "redundancy": 0.04611857285802123,
+    "score": -0.03364376595410502
+   },
+   {
+    "feature": "bwd_pkt_len_mean",
+    "relevance": 0.3038899395956021,
+    "redundancy": 0.3169341034909101,
+    "score": -0.013044163895307992
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.15672246280920296,
+    "redundancy": 0.19907148129417823,
+    "score": -0.04234901848497527
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.020807912474911754,
+    "redundancy": 0.0803589882867758,
+    "score": -0.05955107581186405
+   },
+   {
+    "feature": "dst_port",
+    "relevance": 0.1985136614580584,
+    "redundancy": 0.2512485441007229,
+    "score": -0.05273488264266449
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.10388958695626983,
+    "redundancy": 0.16681792433326326,
+    "score": -0.06292833737699342
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.013587325994343029,
+    "redundancy": 0.08873067813356181,
+    "score": -0.07514335213921877
+   },
+   {
+    "feature": "down_up_ratio",
+    "relevance": 0.22791722681317966,
+    "redundancy": 0.2933587385426123,
+    "score": -0.06544151172943263
+   },
+   {
+    "feature": "fwd_iat_min",
+    "relevance": 0.10290760328731337,
+    "redundancy": 0.19011535460022494,
+    "score": -0.08720775131291157
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.08662954782407334,
+    "redundancy": 0.17723905095783324,
+    "score": -0.0906095031337599
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.020008604802659806,
+    "redundancy": 0.11641393175579018,
+    "score": -0.09640532695313037
+   },
+   {
+    "feature": "fwd_tcp_init_win_bytes",
+    "relevance": 0.18696344291678751,
+    "redundancy": 0.2874154997994453,
+    "score": -0.10045205688265779
+   }
+  ],
+  "lycos17|DDoS": [
+   {
+    "feature": "pkt_len_var",
+    "relevance": 0.23843238792364244,
+    "redundancy": 0.0,
+    "score": 0.23843238792364244
+   },
+   {
+    "feature": "fwd_bulk_rate_mean",
+    "relevance": 0.002234046845971019,
+    "redundancy": 0.010109960290094037,
+    "score": -0.007875913444123018
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.014662291936000188,
+    "redundancy": 0.0671311600300851,
+    "score": -0.05246886809408491
+   },
+   {
+    "feature": "fwd_bulk_bytes_mean",
+    "relevance": 0.0023504328365250154,
+    "redundancy": 0.037969923522151595,
+    "score": -0.03561949068562658
+   },
+   {
+    "feature": "fwd_pkt_len_mean",
+    "relevance": 0.20805366227574462,
+    "redundancy": 0.19475326683317626,
+    "score": 0.013300395442568363
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.01750331207475142,
+    "redundancy": 0.04392860051198372,
+    "score": -0.026425288437232297
+   },
+   {
+    "feature": "fwd_bulk_pkt_mean",
+    "relevance": 0.0036010001649766366,
+    "redundancy": 0.04112748073009952,
+    "score": -0.03752648056512288
+   },
+   {
+    "feature": "down_up_ratio",
+    "relevance": 0.1841163940045541,
+    "redundancy": 0.21195210734746742,
+    "score": -0.02783571334291332
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.009414435275971245,
+    "redundancy": 0.06526861110097051,
+    "score": -0.05585417582499927
+   },
+   {
+    "feature": "bwd_pkt_len_std",
+    "relevance": 0.23710704119312753,
+    "redundancy": 0.28746777332843604,
+    "score": -0.050360732135308506
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.018603127395206434,
+    "redundancy": 0.08412907630122239,
+    "score": -0.06552594890601596
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.06685616158984524,
+    "redundancy": 0.1338214089725533,
+    "score": -0.06696524738270805
+   },
+   {
+    "feature": "iat_min",
+    "relevance": 0.03829531638750683,
+    "redundancy": 0.12013007797529164,
+    "score": -0.08183476158778481
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.009414435275971245,
+    "redundancy": 0.08918583208264458,
+    "score": -0.07977139680667333
+   },
+   {
+    "feature": "fwd_pkt_len_std",
+    "relevance": 0.23018319257625477,
+    "redundancy": 0.3163170428388831,
+    "score": -0.08613385026262835
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.008683684294318018,
+    "redundancy": 0.1013401347077805,
+    "score": -0.09265645041346249
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.014661419108557977,
+    "redundancy": 0.11229698878631642,
+    "score": -0.09763556967775844
+   },
+   {
+    "feature": "bwd_subflow_bytes_mean",
+    "relevance": 0.2292249492352937,
+    "redundancy": 0.33637349218172075,
+    "score": -0.10714854294642703
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.014661419108557977,
+    "redundancy": 0.1302867238143759,
+    "score": -0.11562530470581792
+   },
+   {
+    "feature": "bwd_tcp_init_win_bytes",
+    "relevance": 0.14298794626642547,
+    "redundancy": 0.26557234451241407,
+    "score": -0.1225843982459886
+   }
+  ],
+  "lycos17|BruteForce": [
+   {
+    "feature": "dst_port",
+    "relevance": 0.07788602157295071,
+    "redundancy": 0.0,
+    "score": 0.07788602157295071
+   },
+   {
+    "feature": "fwd_bulk_bytes_mean",
+    "relevance": 0.0005973834379564974,
+    "redundancy": 0.004803233071315582,
+    "score": -0.004205849633359085
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.0017984270904451566,
+    "redundancy": 0.047367196550519186,
+    "score": -0.04556876946007403
+   },
+   {
+    "feature": "fwd_bulk_rate_mean",
+    "relevance": 0.0005798394508089444,
+    "redundancy": 0.03574629863109741,
+    "score": -0.03516645918028847
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.0024399450957586083,
+    "redundancy": 0.04033676882724557,
+    "score": -0.037896823731486964
+   },
+   {
+    "feature": "fwd_bulk_pkt_mean",
+    "relevance": 0.0009674802281173095,
+    "redundancy": 0.04398586063486411,
+    "score": -0.0430183804067468
+   },
+   {
+    "feature": "fwd_pkt_len_mean",
+    "relevance": 0.04085790085681308,
+    "redundancy": 0.07649821726883882,
+    "score": -0.03564031641202574
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.0017984270904452676,
+    "redundancy": 0.06396808470874013,
+    "score": -0.06216965761829486
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.0024399450957586083,
+    "redundancy": 0.06720882605125143,
+    "score": -0.06476888095549282
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.016487422152873202,
+    "redundancy": 0.0829500748877156,
+    "score": -0.06646265273484239
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.018276053992851746,
+    "redundancy": 0.09180984037061593,
+    "score": -0.07353378637776418
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.004514350929869654,
+    "redundancy": 0.09280946736855121,
+    "score": -0.08829511643868156
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.002126506627471783,
+    "redundancy": 0.08702361854381385,
+    "score": -0.08489711191634207
+   },
+   {
+    "feature": "down_up_ratio",
+    "relevance": 0.06250694299668606,
+    "redundancy": 0.15783099951186802,
+    "score": -0.09532405651518196
+   },
+   {
+    "feature": "fwd_iat_min",
+    "relevance": 0.015053401828849827,
+    "redundancy": 0.13746258803847042,
+    "score": -0.12240918620962059
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.004513413543792658,
+    "redundancy": 0.13276940290695724,
+    "score": -0.12825598936316457
+   },
+   {
+    "feature": "flag_syn",
+    "relevance": 0.01752721849865025,
+    "redundancy": 0.15907594956649163,
+    "score": -0.14154873106784138
+   },
+   {
+    "feature": "bytes_per_s",
+    "relevance": 0.05515850467925232,
+    "redundancy": 0.20145050183992655,
+    "score": -0.14629199716067423
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.0045134135437926715,
+    "redundancy": 0.16065620740205988,
+    "score": -0.1561427938582672
+   },
+   {
+    "feature": "bwd_pkt_len_std",
+    "relevance": 0.05372619729555288,
+    "redundancy": 0.2208310992054292,
+    "score": -0.1671049019098763
+   }
+  ],
+  "lycos17|WebAttack": [
+   {
+    "feature": "fwd_iat_min",
+    "relevance": 0.01795560908527919,
+    "redundancy": 0.0,
+    "score": 0.01795560908527919
+   },
+   {
+    "feature": "fwd_bulk_rate_mean",
+    "relevance": 0.000164254235512154,
+    "redundancy": 0.01712479582667496,
+    "score": -0.016960541591162805
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.0005093329648717705,
+    "redundancy": 0.017028790919615507,
+    "score": -0.016519457954743737
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.0006909308533489325,
+    "redundancy": 0.03294547300191184,
+    "score": -0.03225454214856291
+   },
+   {
+    "feature": "fwd_bulk_bytes_mean",
+    "relevance": 0.00017034621426242902,
+    "redundancy": 0.030153978036657147,
+    "score": -0.02998363182239472
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.005380037757966281,
+    "redundancy": 0.052400228186669895,
+    "score": -0.04702019042870362
+   },
+   {
+    "feature": "fwd_bulk_pkt_mean",
+    "relevance": 0.0002767447799129977,
+    "redundancy": 0.04157943203604014,
+    "score": -0.041302687256127145
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.0005093329648717705,
+    "redundancy": 0.05583854611206389,
+    "score": -0.05532921314719212
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.0006909308533489325,
+    "redundancy": 0.058822029461818935,
+    "score": -0.05813109860847
+   },
+   {
+    "feature": "fwd_pkt_len_mean",
+    "relevance": 0.012965963884673845,
+    "redundancy": 0.07435587265742366,
+    "score": -0.061389908772749816
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.0012778716153961263,
+    "redundancy": 0.07959450565108889,
+    "score": -0.07831663403569276
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.0006081435419834566,
+    "redundancy": 0.0805521287126865,
+    "score": -0.07994398517070303
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.0059849308101879205,
+    "redundancy": 0.12157868167349584,
+    "score": -0.11559375086330792
+   },
+   {
+    "feature": "flag_syn",
+    "relevance": 0.005118791355054907,
+    "redundancy": 0.12473866097101215,
+    "score": -0.11961986961595725
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.001277540269346785,
+    "redundancy": 0.1258037614837817,
+    "score": -0.1245262212144349
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.001277540269346785,
+    "redundancy": 0.1500012566358969,
+    "score": -0.1487237163665501
+   },
+   {
+    "feature": "down_up_ratio",
+    "relevance": 0.014982923218751186,
+    "redundancy": 0.16928244246084911,
+    "score": -0.15429951924209792
+   },
+   {
+    "feature": "fwd_pkt_hdr_len_min",
+    "relevance": 0.0086903271605425,
+    "redundancy": 0.18067220328819347,
+    "score": -0.17198187612765098
+   },
+   {
+    "feature": "idle_max",
+    "relevance": 0.0012775402693468822,
+    "redundancy": 0.18153983309918192,
+    "score": -0.18026229282983505
+   },
+   {
+    "feature": "iat_min",
+    "relevance": 0.015797756137639115,
+    "redundancy": 0.19624155055090847,
+    "score": -0.18044379441326935
+   }
+  ],
+  "lycos17|Bot/Backdoor": [
+   {
+    "feature": "bwd_pkt_len_mean",
+    "relevance": 0.0066177074022342065,
+    "redundancy": 0.0,
+    "score": 0.0066177074022342065
+   },
+   {
+    "feature": "fwd_bulk_rate_mean",
+    "relevance": 1.7394476724303483e-05,
+    "redundancy": 0.005482345654452196,
+    "score": -0.005464951177727892
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.00025664394979992705,
+    "redundancy": 0.03659175315563046,
+    "score": -0.03633510920583053
+   },
+   {
+    "feature": "fwd_bulk_bytes_mean",
+    "relevance": 1.738619778867876e-05,
+    "redundancy": 0.03531512519235948,
+    "score": -0.0352977389945708
+   },
+   {
+    "feature": "fwd_bulk_pkt_mean",
+    "relevance": 4.7259298769806654e-07,
+    "redundancy": 0.05395215201098344,
+    "score": -0.053951679417995745
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.00018919587274408498,
+    "redundancy": 0.04477649028831247,
+    "score": -0.044587294415568385
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.002011486485664493,
+    "redundancy": 0.05769683552851194,
+    "score": -0.05568534904284744
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.0004745497165679364,
+    "redundancy": 0.0645476407195882,
+    "score": -0.06407309100302026
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.004412867293619217,
+    "redundancy": 0.08050579426937962,
+    "score": -0.07609292697576041
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.00018925949984054634,
+    "redundancy": 0.0785998354828174,
+    "score": -0.07841057598297686
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.00025664394979992705,
+    "redundancy": 0.07885973319118426,
+    "score": -0.07860308924138434
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.00022653392155007855,
+    "redundancy": 0.10177114828551148,
+    "score": -0.10154461436396141
+   },
+   {
+    "feature": "fwd_pkt_len_mean",
+    "relevance": 0.0047816097859981095,
+    "redundancy": 0.10126938095979998,
+    "score": -0.09648777117380188
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.00047448819996085377,
+    "redundancy": 0.12083574056399868,
+    "score": -0.12036125236403783
+   },
+   {
+    "feature": "flag_syn",
+    "relevance": 0.0019154428634230378,
+    "redundancy": 0.12968993036105197,
+    "score": -0.12777448749762893
+   },
+   {
+    "feature": "fwd_iat_min",
+    "relevance": 0.0024967905865182884,
+    "redundancy": 0.13762010947687905,
+    "score": -0.13512331889036078
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.00047448819996097867,
+    "redundancy": 0.14752055865620706,
+    "score": -0.14704607045624607
+   },
+   {
+    "feature": "ip_prot",
+    "relevance": 0.0017165461018864504,
+    "redundancy": 0.1735943343961335,
+    "score": -0.17187778829424705
+   },
+   {
+    "feature": "idle_max",
+    "relevance": 0.00047448819996097867,
+    "redundancy": 0.17671301633842543,
+    "score": -0.17623852813846444
+   },
+   {
+    "feature": "down_up_ratio",
+    "relevance": 0.005670136630503179,
+    "redundancy": 0.19126284245224942,
+    "score": -0.18559270582174625
+   }
+  ],
+  "lycos18|all": [
+   {
+    "feature": "pkt_len_max",
+    "relevance": 0.5928931263002839,
+    "redundancy": 0.0,
+    "score": 0.5928931263002839
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.01405216323620162,
+    "redundancy": 0.06101487143884922,
+    "score": -0.0469627082026476
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.2327532796843491,
+    "redundancy": 0.20049557894957143,
+    "score": 0.03225770073477768
+   },
+   {
+    "feature": "fwd_tcp_init_win_bytes",
+    "relevance": 0.4328692442620432,
+    "redundancy": 0.36647690536126315,
+    "score": 0.06639233890078006
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.3991471092554324,
+    "redundancy": 0.3775803891294935,
+    "score": 0.02156672012593891
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.012908366105262229,
+    "redundancy": 0.027894436707599092,
+    "score": -0.014986070602336863
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.0529267501197232,
+    "redundancy": 0.06145361917128908,
+    "score": -0.008526869051565883
+   },
+   {
+    "feature": "bwd_tcp_init_win_bytes",
+    "relevance": 0.5698588038374286,
+    "redundancy": 0.5204064200091711,
+    "score": 0.04945238382825745
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.012916840545193804,
+    "redundancy": 0.0396924028106409,
+    "score": -0.026775562265447098
+   },
+   {
+    "feature": "bwd_pkt_len_mean",
+    "relevance": 0.5113257777262679,
+    "redundancy": 0.5234792927334835,
+    "score": -0.01215351500721562
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.038508330620471494,
+    "redundancy": 0.0690054004781909,
+    "score": -0.030497069857719404
+   },
+   {
+    "feature": "fwd_pkt_hdr_len_min",
+    "relevance": 0.26277613598755256,
+    "redundancy": 0.27812900933127727,
+    "score": -0.015352873343724704
+   },
+   {
+    "feature": "iat_min",
+    "relevance": 0.3587895672108901,
+    "redundancy": 0.3862615043406336,
+    "score": -0.027471937129743496
+   },
+   {
+    "feature": "flag_rst",
+    "relevance": 0.08341212862360593,
+    "redundancy": 0.12143071713300312,
+    "score": -0.03801858850939718
+   },
+   {
+    "feature": "down_up_ratio",
+    "relevance": 0.3077923395815501,
+    "redundancy": 0.3351702915000398,
+    "score": -0.027377951918489685
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.048988252510377715,
+    "redundancy": 0.08775823464974343,
+    "score": -0.038769982139365715
+   },
+   {
+    "feature": "fwd_flag_psh",
+    "relevance": 0.38380386644051645,
+    "redundancy": 0.4133732326664557,
+    "score": -0.029569366225939253
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.03854533736384442,
+    "redundancy": 0.08601570426223326,
+    "score": -0.04747036689838884
+   },
+   {
+    "feature": "bwd_subflow_bytes_mean",
+    "relevance": 0.48066678341266433,
+    "redundancy": 0.5181590603204121,
+    "score": -0.03749227690774781
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.05299268563660015,
+    "redundancy": 0.10488292806726071,
+    "score": -0.05189024243066056
+   }
+  ],
+  "lycos18|DoS": [
+   {
+    "feature": "bwd_tcp_init_win_bytes",
+    "relevance": 0.5044943823044131,
+    "redundancy": 0.0,
+    "score": 0.5044943823044131
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.014955519783253421,
+    "redundancy": 0.09566628662628224,
+    "score": -0.08071076684302882
+   },
+   {
+    "feature": "fwd_pkt_hdr_len_min",
+    "relevance": 0.47336706665165545,
+    "redundancy": 0.4423449750249659,
+    "score": 0.031022091626689563
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.1602112467871193,
+    "redundancy": 0.1878009039416569,
+    "score": -0.027589657154537622
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.3193959337424879,
+    "redundancy": 0.33585231877975075,
+    "score": -0.016456385037262822
+   },
+   {
+    "feature": "fwd_tcp_init_win_bytes",
+    "relevance": 0.45035694749774446,
+    "redundancy": 0.4631739581042118,
+    "score": -0.012817010606467338
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.020861449376524285,
+    "redundancy": 0.05591160321338475,
+    "score": -0.03505015383686047
+   },
+   {
+    "feature": "flag_cwr",
+    "relevance": 0.08515517778750403,
+    "redundancy": 0.12367915827897928,
+    "score": -0.03852398049147525
+   },
+   {
+    "feature": "bwd_pkt_len_mean",
+    "relevance": 0.44217004687570494,
+    "redundancy": 0.44397183638047216,
+    "score": -0.001801789504767226
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.020904609094470096,
+    "redundancy": 0.06972494939839173,
+    "score": -0.048820340303921635
+   },
+   {
+    "feature": "bwd_pkt_hdr_len_min",
+    "relevance": 0.39191783331192087,
+    "redundancy": 0.41815382754593766,
+    "score": -0.02623599423401679
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.014950556785588015,
+    "redundancy": 0.06100590187576449,
+    "score": -0.046055345090176475
+   },
+   {
+    "feature": "iat_min",
+    "relevance": 0.3385332512237023,
+    "redundancy": 0.3876756462461937,
+    "score": -0.0491423950224914
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.037343713350148196,
+    "redundancy": 0.09814766269066307,
+    "score": -0.06080394934051487
+   },
+   {
+    "feature": "flag_rst",
+    "relevance": 0.054507477197205376,
+    "redundancy": 0.11582663903599376,
+    "score": -0.06131916183878838
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.017484851483051636,
+    "redundancy": 0.0795161693477867,
+    "score": -0.062031317864735064
+   },
+   {
+    "feature": "bwd_pkt_len_std",
+    "relevance": 0.4032165971091359,
+    "redundancy": 0.44502914082389977,
+    "score": -0.041812543714763895
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.0335422049784336,
+    "redundancy": 0.10508279890712191,
+    "score": -0.0715405939286883
+   },
+   {
+    "feature": "flag_ece",
+    "relevance": 0.08514993113943364,
+    "redundancy": 0.15111945731295937,
+    "score": -0.06596952617352572
+   },
+   {
+    "feature": "bwd_subflow_bytes_mean",
+    "relevance": 0.4100437277337875,
+    "redundancy": 0.4704543984822605,
+    "score": -0.060410670748473005
+   }
+  ],
+  "lycos18|DDoS": [
+   {
+    "feature": "pkt_len_max",
+    "relevance": 0.43000622948131983,
+    "redundancy": 0.0,
+    "score": 0.43000622948131983
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.011471301608719398,
+    "redundancy": 0.12192412256118891,
+    "score": -0.11045282095246951
+   },
+   {
+    "feature": "flag_cwr",
+    "relevance": 0.13354727363516078,
+    "redundancy": 0.16174097368844992,
+    "score": -0.02819370005328914
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.13839851463441238,
+    "redundancy": 0.16496983414529148,
+    "score": -0.0265713195108791
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.31454274127753096,
+    "redundancy": 0.31270075433369665,
+    "score": 0.0018419869438343062
+   },
+   {
+    "feature": "fwd_tcp_init_win_bytes",
+    "relevance": 0.29897555333802117,
+    "redundancy": 0.3202551772765494,
+    "score": -0.021279623938528225
+   },
+   {
+    "feature": "active_max",
+    "relevance": 0.03032182582025602,
+    "redundancy": 0.0647632485485729,
+    "score": -0.034441422728316885
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.011472252606022332,
+    "redundancy": 0.06493710196562467,
+    "score": -0.05346484935960234
+   },
+   {
+    "feature": "flag_ece",
+    "relevance": 0.20602641546769745,
+    "redundancy": 0.23512634921442913,
+    "score": -0.02909993374673167
+   },
+   {
+    "feature": "down_up_ratio",
+    "relevance": 0.3230746979656906,
+    "redundancy": 0.35712080805721613,
+    "score": -0.03404611009152553
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.023817862018781055,
+    "redundancy": 0.07914852630074122,
+    "score": -0.055330664281960165
+   },
+   {
+    "feature": "flag_rst",
+    "relevance": 0.049940070308837625,
+    "redundancy": 0.1114743607862812,
+    "score": -0.061534290477443576
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.014110790947829799,
+    "redundancy": 0.07803911125087686,
+    "score": -0.06392832030304706
+   },
+   {
+    "feature": "bwd_subflow_bytes_mean",
+    "relevance": 0.40582854989411077,
+    "redundancy": 0.44732432588132637,
+    "score": -0.0414957759872156
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.030327169494189336,
+    "redundancy": 0.09465894362840732,
+    "score": -0.06433177413421798
+   },
+   {
+    "feature": "fwd_iat_min",
+    "relevance": 0.24281668954506455,
+    "redundancy": 0.30870981891414073,
+    "score": -0.06589312936907618
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.023821967582212,
+    "redundancy": 0.10750893046949288,
+    "score": -0.08368696288728088
+   },
+   {
+    "feature": "bwd_tcp_init_win_bytes",
+    "relevance": 0.366192008492933,
+    "redundancy": 0.4445289114853447,
+    "score": -0.0783369029924117
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.030321825820256117,
+    "redundancy": 0.12245189210598856,
+    "score": -0.09213006628573245
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.03032182582025602,
+    "redundancy": 0.13339563032276286,
+    "score": -0.10307380450250683
+   }
+  ],
+  "lycos18|BruteForce": [
+   {
+    "feature": "fwd_pkt_len_max",
+    "relevance": 0.10470387896989587,
+    "redundancy": 0.0,
+    "score": 0.10470387896989587
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.0015694406695235946,
+    "redundancy": 0.08233291280799453,
+    "score": -0.08076347213847093
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.0032486712697871734,
+    "redundancy": 0.10086996352511218,
+    "score": -0.09762129225532501
+   },
+   {
+    "feature": "flag_cwr",
+    "relevance": 0.01134112595829849,
+    "redundancy": 0.08725659379055384,
+    "score": -0.07591546783225535
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.02357150447119509,
+    "redundancy": 0.08775673881927036,
+    "score": -0.06418523434807527
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.0015834576530088101,
+    "redundancy": 0.05720894869983774,
+    "score": -0.05562549104682893
+   },
+   {
+    "feature": "fwd_pkt_hdr_len_min",
+    "relevance": 0.0924081057349573,
+    "redundancy": 0.14769085094574488,
+    "score": -0.05528274521078759
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.005054216781246262,
+    "redundancy": 0.08128776206278683,
+    "score": -0.07623354528154057
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.002279440788779466,
+    "redundancy": 0.08715311724289464,
+    "score": -0.08487367645411517
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.07442552438511409,
+    "redundancy": 0.15049677154666233,
+    "score": -0.07607124716154824
+   },
+   {
+    "feature": "flag_rst",
+    "relevance": 0.008103298945308132,
+    "redundancy": 0.10076991489230772,
+    "score": -0.09266661594699958
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.0032486712697871734,
+    "redundancy": 0.09216214999506572,
+    "score": -0.08891347872527855
+   },
+   {
+    "feature": "fwd_tcp_init_win_bytes",
+    "relevance": 0.08359252421783875,
+    "redundancy": 0.16289508223846613,
+    "score": -0.07930255802062738
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.005054216781246373,
+    "redundancy": 0.1169111671889635,
+    "score": -0.11185695040771712
+   },
+   {
+    "feature": "flag_ece",
+    "relevance": 0.011339956528533604,
+    "redundancy": 0.1304251456038035,
+    "score": -0.1190851890752699
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.005054366794370158,
+    "redundancy": 0.1299503895768575,
+    "score": -0.12489602278248735
+   },
+   {
+    "feature": "bwd_pkt_hdr_len_min",
+    "relevance": 0.06634050660357808,
+    "redundancy": 0.19552121647227544,
+    "score": -0.12918070986869734
+   },
+   {
+    "feature": "active_max",
+    "relevance": 0.0050543667943700465,
+    "redundancy": 0.15088454590790915,
+    "score": -0.1458301791135391
+   },
+   {
+    "feature": "flag_syn",
+    "relevance": 0.008809697994234311,
+    "redundancy": 0.14831837647479687,
+    "score": -0.13950867848056256
+   },
+   {
+    "feature": "bwd_subflow_pkt_mean",
+    "relevance": 0.09622998539769073,
+    "redundancy": 0.24218556649852196,
+    "score": -0.14595558110083123
+   }
+  ],
+  "lycos18|WebAttack": [
+   {
+    "feature": "bwd_tcp_init_win_bytes",
+    "relevance": 0.004171229375330101,
+    "redundancy": 0.0,
+    "score": 0.004171229375330101
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 4.401904803372382e-05,
+    "redundancy": 0.0885769277964307,
+    "score": -0.08853290874839698
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.00016100913354046877,
+    "redundancy": 0.09553095111614732,
+    "score": -0.09536994198260684
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.0011440768030018058,
+    "redundancy": 0.07446409526839647,
+    "score": -0.07332001846539465
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 4.397741422730678e-05,
+    "redundancy": 0.0690554820046774,
+    "score": -0.06901150459045009
+   },
+   {
+    "feature": "flag_cwr",
+    "relevance": 0.0011626708636662524,
+    "redundancy": 0.06279372149549106,
+    "score": -0.06163105063182481
+   },
+   {
+    "feature": "flag_rst",
+    "relevance": 0.00036387836989845045,
+    "redundancy": 0.08198953042545615,
+    "score": -0.08162565205555769
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.00025037312617834546,
+    "redundancy": 0.07346533959531423,
+    "score": -0.07321496646913589
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 6.799645798674707e-05,
+    "redundancy": 0.0857109609074923,
+    "score": -0.08564296444950556
+   },
+   {
+    "feature": "fwd_pkt_len_min",
+    "relevance": 0.000304938903067941,
+    "redundancy": 0.09558434943023959,
+    "score": -0.09527941052717165
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.00016100913354046877,
+    "redundancy": 0.0910023695985279,
+    "score": -0.09084136046498742
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.00025037312617823444,
+    "redundancy": 0.1184538224738443,
+    "score": -0.11820344934766606
+   },
+   {
+    "feature": "flag_syn",
+    "relevance": 0.00044856866706636904,
+    "redundancy": 0.1179628178725594,
+    "score": -0.11751424920549303
+   },
+   {
+    "feature": "flag_ece",
+    "relevance": 0.0018902145363307518,
+    "redundancy": 0.1285099585766144,
+    "score": -0.12661974404028364
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.00025039538904842243,
+    "redundancy": 0.12492947340032291,
+    "score": -0.1246790780112745
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.0026662141995177436,
+    "redundancy": 0.1303464355602512,
+    "score": -0.12768022136073345
+   },
+   {
+    "feature": "fwd_pkt_hdr_len_min",
+    "relevance": 0.0003285638870721922,
+    "redundancy": 0.13417362854095066,
+    "score": -0.13384506465387846
+   },
+   {
+    "feature": "active_max",
+    "relevance": 0.00025037312617834546,
+    "redundancy": 0.14405663864422893,
+    "score": -0.1438062655180506
+   },
+   {
+    "feature": "ip_prot",
+    "relevance": 0.0003281838644538966,
+    "redundancy": 0.15345531116059938,
+    "score": -0.15312712729614547
+   },
+   {
+    "feature": "idle_max",
+    "relevance": 0.00025037312617834546,
+    "redundancy": 0.1533163285512546,
+    "score": -0.15306595542507626
+   }
+  ],
+  "lycos18|Bot/Backdoor": [
+   {
+    "feature": "flag_psh",
+    "relevance": 0.09881662097778099,
+    "redundancy": 0.0,
+    "score": 0.09881662097778099
+   },
+   {
+    "feature": "bwd_bulk_bytes_mean",
+    "relevance": 0.001549225532866419,
+    "redundancy": 0.07458105707042029,
+    "score": -0.07303183153755387
+   },
+   {
+    "feature": "flag_cwr",
+    "relevance": 0.022031224806824574,
+    "redundancy": 0.10272315673140464,
+    "score": -0.08069193192458007
+   },
+   {
+    "feature": "idle_std",
+    "relevance": 0.0031972870808617965,
+    "redundancy": 0.06276002837785448,
+    "score": -0.05956274129699268
+   },
+   {
+    "feature": "flag_fin",
+    "relevance": 0.02280327360332652,
+    "redundancy": 0.08363749107881105,
+    "score": -0.06083421747548453
+   },
+   {
+    "feature": "bwd_bulk_rate_mean",
+    "relevance": 0.0015446279990270623,
+    "redundancy": 0.054310501873702476,
+    "score": -0.05276587387467541
+   },
+   {
+    "feature": "active_min",
+    "relevance": 0.0049751195479667,
+    "redundancy": 0.08443478005371911,
+    "score": -0.07945966050575241
+   },
+   {
+    "feature": "flag_rst",
+    "relevance": 0.007632339719014815,
+    "redundancy": 0.08200627643108142,
+    "score": -0.0743739367120666
+   },
+   {
+    "feature": "bwd_bulk_pkt_mean",
+    "relevance": 0.0022328764510674004,
+    "redundancy": 0.08627804283077933,
+    "score": -0.08404516637971193
+   },
+   {
+    "feature": "flag_syn",
+    "relevance": 0.008310563660209254,
+    "redundancy": 0.08774298200433835,
+    "score": -0.07943241834412909
+   },
+   {
+    "feature": "active_std",
+    "relevance": 0.0031972870808617965,
+    "redundancy": 0.08194423553847721,
+    "score": -0.07874694845761541
+   },
+   {
+    "feature": "flag_ece",
+    "relevance": 0.03573413288081574,
+    "redundancy": 0.12553999747356415,
+    "score": -0.0898058645927484
+   },
+   {
+    "feature": "pkt_len_min",
+    "relevance": 0.005942347002814874,
+    "redundancy": 0.10919352866093497,
+    "score": -0.1032511816581201
+   },
+   {
+    "feature": "bwd_iat_min",
+    "relevance": 0.029866696715399182,
+    "redundancy": 0.1310498531556871,
+    "score": -0.10118315644028791
+   },
+   {
+    "feature": "idle_min",
+    "relevance": 0.004974233719902119,
+    "redundancy": 0.10745876352580049,
+    "score": -0.10248452980589837
+   },
+   {
+    "feature": "active_mean",
+    "relevance": 0.0049742337199020215,
+    "redundancy": 0.12649077165368888,
+    "score": -0.12151653793378686
+   },
+   {
+    "feature": "fwd_pkt_hdr_len_min",
+    "relevance": 0.006363509606227355,
+    "redundancy": 0.12899760747099212,
+    "score": -0.12263409786476477
+   },
+   {
+    "feature": "active_max",
+    "relevance": 0.0049742337199020215,
+    "redundancy": 0.14494777311935694,
+    "score": -0.13997353939945492
+   },
+   {
+    "feature": "pkt_len_mean",
+    "relevance": 0.08668498617750718,
+    "redundancy": 0.22322042289286717,
+    "score": -0.13653543671536
+   },
+   {
+    "feature": "ip_prot",
+    "relevance": 0.006355838813428334,
+    "redundancy": 0.1530079817897363,
+    "score": -0.14665214297630796
+   }
+  ]
+ }
+}

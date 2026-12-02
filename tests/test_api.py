@@ -219,3 +219,116 @@ def test_parse_action():
     assert parse_action("adabn") == ("adabn", {})
     assert parse_action("fewshot(budget=200,rule=random)") == ("fewshot", {"budget": 200, "rule": "random"})
     assert parse_action("coral(lam=1.0)") == ("coral", {"lam": 1.0})
+
+def test_auth_policy_fail_closed_and_sha256_keys():
+    from xnids.live.auth import AuthPolicy, hash_key
+
+    with pytest.raises(RuntimeError, match="no keys are configured"):
+        AuthPolicy.from_config({"auth": {"enabled": True}}, env={})
+    with pytest.raises(ValueError, match="unknown auth role"):
+        AuthPolicy.from_config({"auth": {"enabled": True, "keys": [{"key": "k", "role": "admin"}]}})
+
+    p = AuthPolicy.from_config(
+        {"auth": {"enabled": True, "keys": [{"sha256": hash_key("secret-a"), "actor": "alice", "role": "analyst"}]}},
+        env={},
+    )
+    assert p.authenticate("secret-a").actor == "alice"
+    assert p.authenticate("secret-a").role == "analyst"
+
+
+def test_api_auth_401_and_403_role_enforcement(parts, tmp_path):
+    from xnids.live.auth import AuthIdentity, AuthPolicy, hash_key
+
+    bundle_dir, src, (Xv, yv) = parts
+    Xt, yt = _domain(1500, 1.0, 2)
+    keys = [f"k{i}" for i in range(Xt.height)]
+    truth = dict(zip(keys, yt.tolist(), strict=True))
+    svc = DetectorService(
+        _cfg(tmp_path),
+        initial_bundle=bundle_dir,
+        source=src,
+        oracle=lambda ks: np.array([truth[k] for k in ks]),
+        selector=FakeSelector(),
+    )
+    policy = AuthPolicy(
+        enabled=True,
+        entries=[
+            (hash_key("rk"), AuthIdentity("sensor-1", "replay")),
+            (hash_key("ak"), AuthIdentity("alice", "analyst")),
+        ],
+    )
+    c = TestClient(create_app(svc, auth=policy))
+
+    # Public liveness probe
+    assert c.get("/health").status_code == 200
+    assert c.get("/health").json()["auth_enabled"] is True
+
+    # 401 when missing or wrong X-API-Key
+    for hdr in ({}, {"X-API-Key": "wrong"}):
+        assert c.get("/models", headers=hdr).status_code == 401
+        assert c.post("/adapt", json={"action": "adabn"}, headers=hdr).status_code == 401
+        assert c.post("/models/promote", json={"approved_by": "x", "reason": "y"}, headers=hdr).status_code == 401
+        assert c.post("/score/columns", json={"flow_keys": ["k0"], "columns": {n: [1.0] for n in NAMES}},
+                      headers=hdr).status_code == 401
+
+    # replay key can score flows and post drift reports
+    rk_hdr = {"X-API-Key": "rk"}
+    cols = {f: Xt[f].cast(pl.Float64).to_list() for f in NAMES}
+    assert c.post("/score/columns", json={"flow_keys": keys, "columns": cols}, headers=rk_hdr).status_code == 200
+    mon = DriftMonitor(svc.registry.get("active"), Xv, yv, {"reference": {"n": 1500}, "mmd": {"n_perm": 20}})
+    rep = mon.process(Xt)
+    assert c.post("/drift/report", json=__import__("json").loads(rep.to_json()), headers=rk_hdr).status_code == 200
+
+    # replay key is blocked (403) from all analyst read/control endpoints
+    for method, path, body in (
+        ("get", "/models", None),
+        ("get", "/drift/latest", None),
+        ("get", "/metrics", None),
+        ("get", "/audit", None),
+        ("post", "/adapt", {"action": "adabn"}),
+        ("post", "/models/promote", {"approved_by": "sensor-1", "reason": "hijack"}),
+        ("post", "/models/reject", {"requested_by": "sensor-1", "reason": "hijack"}),
+        ("post", "/models/rollback", {"requested_by": "sensor-1", "reason": "hijack"}),
+    ):
+        r = getattr(c, method)(path, headers=rk_hdr, **({"json": body} if body else {}))
+        assert r.status_code == 403, (method, path, r.status_code)
+
+    # Denied attempts are recorded in the audit log (visible to analyst)
+    ak_hdr = {"X-API-Key": "ak"}
+    audit = c.get("/audit", headers=ak_hdr).json()
+    denied = [a for a in audit if a["kind"] == "auth_denied"]
+    assert any(a["actor"] == "anonymous" and a["detail"]["status"] == 401 for a in denied)
+    assert any(a["actor"] == "sensor-1" and a["detail"]["status"] == 403 for a in denied)
+
+
+def test_api_auth_records_verified_actor_in_audit_log(parts, tmp_path):
+    from xnids.live.auth import AuthIdentity, AuthPolicy, hash_key
+
+    bundle_dir, src, _ = parts
+    Xt, _ = _domain(1500, 1.0, 2)
+    keys = [f"k{i}" for i in range(Xt.height)]
+    svc = DetectorService(_cfg(tmp_path), initial_bundle=bundle_dir, source=src, selector=FakeSelector())
+    policy = AuthPolicy(
+        enabled=True,
+        entries=[(hash_key("ak"), AuthIdentity("alice", "analyst"))],
+    )
+    c = TestClient(create_app(svc, auth=policy))
+    ak_hdr = {"X-API-Key": "ak"}
+    cols = {f: Xt[f].cast(pl.Float64).to_list() for f in NAMES}
+    assert c.post("/score/columns", json={"flow_keys": keys, "columns": cols}, headers=ak_hdr).status_code == 200
+    assert c.post("/adapt", json={"action": "adabn", "requested_by": "bob"}, headers=ak_hdr).status_code == 200
+    assert c.post("/models/promote", json={"approved_by": "bob", "reason": "ok"}, headers=ak_hdr).status_code == 200
+    assert c.post("/models/rollback", json={"requested_by": "bob", "reason": "undo"}, headers=ak_hdr).status_code == 200
+
+    audit = c.get("/audit", headers=ak_hdr).json()
+    promote_row = next(a for a in audit if a["kind"] == "promote")
+    assert promote_row["actor"] == "bob [alice]"
+    assert promote_row["detail"]["auth_actor"] == "alice"
+    assert promote_row["detail"]["auth_role"] == "analyst"
+
+
+def test_live_config_enables_auth_by_default():
+    from xnids.utils import config, paths
+
+    cfg = config.load(paths.CONFIGS / "live.yaml")
+    assert cfg["auth"]["enabled"] is True

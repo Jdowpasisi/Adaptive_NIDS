@@ -19,6 +19,7 @@ import numpy as np
 import polars as pl
 
 from xnids.data import schema
+from xnids.live.auth import ENV_ANALYST_KEY, ENV_REPLAY_KEY, generate_key
 from xnids.utils import paths
 
 
@@ -34,12 +35,18 @@ def main() -> None:
     base = (paths.CONFIGS / "live.yaml").read_text()
     cfg.write_text(base.replace("live_dir: data/live ", f"live_dir: {live} ")
                    .replace("candidates_dir: models/live ", f"candidates_dir: {live}/candidates "))
-    env = os.environ | {"DG_LIVE_CONFIG": str(cfg), "PYTHONPATH": str(paths.REPO / "src")}
+    analyst_key = generate_key()
+    env = os.environ | {
+        "DG_LIVE_CONFIG": str(cfg),
+        "PYTHONPATH": str(paths.REPO / "src"),
+        ENV_REPLAY_KEY: generate_key(),
+        ENV_ANALYST_KEY: analyst_key,
+    }
     srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "xnids.live.api:app", "--port", str(args.port),
                             "--log-level", "warning"], env=env)
     url = f"http://127.0.0.1:{args.port}"
     try:
-        with httpx.Client(base_url=url, timeout=60) as c:
+        with httpx.Client(base_url=url, headers={"X-API-Key": analyst_key}, timeout=60) as c:
             for _ in range(120):
                 try:
                     if c.get("/health").status_code == 200:
