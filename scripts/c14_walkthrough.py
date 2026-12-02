@@ -21,6 +21,7 @@ from fastapi.testclient import TestClient
 from xnids.drift.monitor import DriftMonitor
 from xnids.live import replay_labels
 from xnids.live.api import create_app
+from xnids.live.auth import AuthIdentity, AuthPolicy, hash_key
 from xnids.live.service import DetectorService
 from xnids.utils import config, paths
 
@@ -40,7 +41,8 @@ def main() -> None:
     shutil.rmtree(live, ignore_errors=True)                       # a fresh registry / live.db for every run
     cfg |= {"live_dir": str(live), "candidates_dir": str(live / "candidates")}
     svc = DetectorService(cfg)
-    c = TestClient(create_app(svc))
+    policy = AuthPolicy(enabled=True, entries=[(hash_key("walkthrough-key"), AuthIdentity("walkthrough", "analyst"))])
+    c = TestClient(create_app(svc, auth=policy), headers={"X-API-Key": "walkthrough-key"})
     mcfg = config.load("configs/drift.yaml")["monitor"]
     src = svc.source
     mon = DriftMonitor(svc.registry.get("active"), *src.val, mcfg)

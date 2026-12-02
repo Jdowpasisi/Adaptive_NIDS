@@ -48,12 +48,12 @@ def main() -> None:
                              "live": "veth1"}[args.mode]
     monitor = None if args.no_monitor else build_monitor(cfg)
 
-    def go(api: str) -> dict:
+    def go(api: str, api_key: str | None = None) -> dict:
         import signal
 
         r = ReplayRunner(cfg, api, run_dir, rate=args.rate or None, monitor=monitor, auto_adapt=args.auto_adapt,
                          auto_approve=args.auto_approve, adapt_action=args.action, labels=not args.no_labels,
-                         idle_stop=args.idle_stop, rate_schedule=sched)
+                         idle_stop=args.idle_stop, rate_schedule=sched, api_key=api_key)
         signal.signal(signal.SIGTERM, lambda *_: r.stop_flag.set())     # dashboard "Stop": finish cleanly
         return r.run(FlowSource(args.mode, source, args.limit))
 
@@ -61,7 +61,8 @@ def main() -> None:
         summary = go(args.api)
     else:
         with ApiServer(run_dir / "api", args.port) as srv:
-            summary = go(srv.url)
+            key = srv.analyst_key if (args.auto_adapt or args.auto_approve) else srv.replay_key
+            summary = go(srv.url, api_key=key)
     print(json.dumps(summary, indent=1))
 
 

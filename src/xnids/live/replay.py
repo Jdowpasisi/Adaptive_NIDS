@@ -17,6 +17,7 @@ replay labels where flows have them) and flows.parquet (flow keys in emission or
 
 import collections
 import json
+import os
 import queue
 import threading
 import time
@@ -28,6 +29,7 @@ import polars as pl
 
 from xnids.data import schema
 from xnids.live import extract, replay_labels
+from xnids.live.auth import ENV_REPLAY_KEY
 
 
 class FlowSource(threading.Thread):
@@ -92,8 +94,10 @@ class ReplayRunner:
     def __init__(self, cfg: dict, api: str, run_dir: Path, rate: float | None = None, monitor=None,
                  auto_adapt: bool = False, auto_approve: bool = False, adapt_action: str | None = None,
                  labels: bool = True, idle_stop: float | None = None, client: httpx.Client | None = None,
-                 features: list[str] | None = None, rate_schedule: list[tuple[int, float]] | None = None) -> None:
+                 features: list[str] | None = None, rate_schedule: list[tuple[int, float]] | None = None,
+                 api_key: str | None = None) -> None:
         self.cfg, self.api, self.rate = cfg, api.rstrip("/"), rate
+        self.api_key = api_key if api_key is not None else os.environ.get(ENV_REPLAY_KEY)
         self.run_dir = Path(run_dir)
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.monitor = monitor
@@ -222,7 +226,8 @@ class ReplayRunner:
     def run(self, source: FlowSource) -> dict:
         tick = self.cfg["micro_batch_ms"] / 1000
         max_batch = self.cfg["max_batch"]
-        with self.client or httpx.Client(base_url=self.api, timeout=120) as client:
+        headers = {"X-API-Key": self.api_key} if self.api_key else {}
+        with self.client or httpx.Client(base_url=self.api, headers=headers, timeout=120) as client:
             mon_t = threading.Thread(target=self._monitor_loop, args=(client,), daemon=True)
             if self.monitor is not None:
                 mon_t.start()

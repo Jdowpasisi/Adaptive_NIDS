@@ -66,7 +66,7 @@ def main() -> None:
         limit = int(rate * args.seconds) if rate else 150_000
         run = paths.REPO / "data/live/runs" / f"load-{int(rate)}"
         with ApiServer(run / "api", args.port) as srv:
-            r = ReplayRunner(cfg, srv.url, run, rate=rate or None, monitor=build_monitor(cfg), labels=False)
+            r = ReplayRunner(cfg, srv.url, run, rate=rate or None, monitor=build_monitor(cfg), labels=False, api_key=srv.replay_key)
             s = r.run(FlowSource("parquet", paths.REPLAY / "demo_flows.parquet", limit))
         row = {"target_rate": int(rate), "flows": s["flows"], "achieved_flows_per_s": round(s["flows_per_s"]),
                "p50_ms": round(s["p50_ms"], 1), "p99_ms": round(s["p99_ms"], 1), "requests": s["requests"],

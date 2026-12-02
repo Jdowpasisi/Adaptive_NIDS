@@ -23,3 +23,7 @@ gates:
   attack_rate: [0.001, 0.95]           # candidate's predicted attack share on the buffer must lie inside
   max_rate_ratio: 3.0                  # ... and within x3 / /3 of the active model's share on the same buffer
 metrics_window_s: 60
+auth:
+  enabled: true                        # require X-API-Key on all endpoints except GET /health
+  # Supply keys via DG_REPLAY_KEY / DG_ANALYST_KEY (ApiServer generates fresh session keys automatically),
+  # or list SHA-256 digests under `keys:` for static deployments.

@@ -16,6 +16,7 @@ import time
 import polars as pl
 from streamlit.testing.v1 import AppTest
 
+from xnids.live.auth import ENV_ANALYST_KEY, ENV_REPLAY_KEY
 from xnids.live.dashboard_data import DashboardData
 from xnids.live.server import ApiServer
 from xnids.utils import paths
@@ -56,6 +57,11 @@ class Rehearsal:
 
 def rehearse(i: int, args) -> dict:
     with ApiServer(paths.REPO / f"data/live/rehearsal-{i}", 8040 + i) as srv:
+        import streamlit as st
+
+        os.environ[ENV_REPLAY_KEY] = srv.replay_key
+        os.environ[ENV_ANALYST_KEY] = srv.analyst_key
+        st.cache_resource.clear()
         R = Rehearsal(srv.url)
         R.run()
         R.at.number_input(key="rate_a").set_value(args.rate_a)

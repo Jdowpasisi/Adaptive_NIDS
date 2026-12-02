@@ -199,8 +199,27 @@ class DetectorService:
     def latest_drift(self) -> dict | None:
         return self.store.latest_drift()
 
+    @staticmethod
+    def _actor(claimed: str, auth_actor: str | None) -> str:
+        if not auth_actor or auth_actor == "anonymous" or claimed == auth_actor:
+            return claimed
+        return f"{claimed} [{auth_actor}]"
+
+    @staticmethod
+    def _auth_detail(auth_actor: str | None, auth_role: str | None) -> dict:
+        if not auth_actor or auth_actor == "anonymous":
+            return {}
+        return {"auth_actor": auth_actor, "auth_role": auth_role}
+
     # ------------------------------------------------------------------ adapt / promote / reject / rollback
-    def adapt(self, action: str | None = None, requested_by: str = "analyst", seed: int = 0) -> dict:
+    def adapt(
+        self,
+        action: str | None = None,
+        requested_by: str = "analyst",
+        seed: int = 0,
+        auth_actor: str | None = None,
+        auth_role: str | None = None,
+    ) -> dict:
         if action is None:
             d = self.latest_drift()
             action = d["rec_action"] if d else None
@@ -227,46 +246,73 @@ class DetectorService:
         active = self.registry.get("active")
         start = self.base_bundle(base_model) if base_model else active
         t0 = time.time()
+        actor = self._actor(requested_by, auth_actor)
+        auth_d = self._auth_detail(auth_actor, auth_role)
         try:
             cand = adapter.adapt(start, ctx)
         except Exception as e:                                           # logged, then surfaced as 409
-            self.store.log("adapt_failed", requested_by, self.registry.version("active"), reason=action,
-                           error=repr(e))
+            self.store.log("adapt_failed", actor, self.registry.version("active"), reason=action,
+                           error=repr(e), **auth_d)
             raise ServiceError(f"{action} failed: {e!r}") from e
         gates = gate_checks(active, cand, src.canary, recent, self.cfg["gates"])
         cand.meta.update({"adapted_on_rows": pool.height, "action": action, "adapt_seconds": time.time() - t0})
-        v = self.registry.set_candidate(cand, gates, requested_by, action)
-        self.store.log("adapt", requested_by, self.registry.version("active"), v, reason=action,
-                       rows=pool.height, seconds=time.time() - t0, labels_used=cand.meta.get("labels_used", 0))
+        v = self.registry.set_candidate(cand, gates, actor, action)
+        self.store.log("adapt", actor, self.registry.version("active"), v, reason=action,
+                       rows=pool.height, seconds=time.time() - t0, labels_used=cand.meta.get("labels_used", 0),
+                       **auth_d)
         self.store.log("gate_check", "system", self.registry.version("active"), v,
                        reason="passed" if gates["all_passed"] else "FAILED", **gates)
         return {"candidate": v, "action": action, "rows": pool.height, "gates": gates,
                 "labels_used": cand.meta.get("labels_used", 0)}
 
-    def promote(self, approved_by: str, reason: str) -> dict:
+    def promote(
+        self,
+        approved_by: str,
+        reason: str,
+        auth_actor: str | None = None,
+        auth_role: str | None = None,
+    ) -> dict:
+        actor = self._actor(approved_by or "?", auth_actor)
+        auth_d = self._auth_detail(auth_actor, auth_role)
         try:
             old, new = self.registry.promote(approved_by, reason)
         except RegistryError as e:
-            self.store.log("promote_refused", approved_by or "?", self.registry.version("active"),
-                           self.registry.version("candidate"), reason=str(e))
+            self.store.log("promote_refused", actor, self.registry.version("active"),
+                           self.registry.version("candidate"), reason=str(e), **auth_d)
             raise ServiceError(str(e)) from e
-        self.store.log("promote", approved_by, old, new, reason=reason)
+        self.store.log("promote", actor, old, new, reason=reason, **auth_d)
         return {"active": new, "previous": old}
 
-    def reject(self, rejected_by: str, reason: str) -> dict:
+    def reject(
+        self,
+        rejected_by: str,
+        reason: str,
+        auth_actor: str | None = None,
+        auth_role: str | None = None,
+    ) -> dict:
+        actor = self._actor(rejected_by, auth_actor)
+        auth_d = self._auth_detail(auth_actor, auth_role)
         try:
             v = self.registry.reject()
         except RegistryError as e:
             raise ServiceError(str(e)) from e
-        self.store.log("reject", rejected_by, self.registry.version("active"), v, reason=reason)
+        self.store.log("reject", actor, self.registry.version("active"), v, reason=reason, **auth_d)
         return {"rejected": v}
 
-    def rollback(self, requested_by: str, reason: str) -> dict:
+    def rollback(
+        self,
+        requested_by: str,
+        reason: str,
+        auth_actor: str | None = None,
+        auth_role: str | None = None,
+    ) -> dict:
+        actor = self._actor(requested_by, auth_actor)
+        auth_d = self._auth_detail(auth_actor, auth_role)
         try:
             cur, prev = self.registry.rollback()
         except RegistryError as e:
             raise ServiceError(str(e)) from e
-        self.store.log("rollback", requested_by, cur, prev, reason=reason)
+        self.store.log("rollback", actor, cur, prev, reason=reason, **auth_d)
         return {"active": prev, "rolled_back": cur}
 
     def base_bundle(self, model: str):
