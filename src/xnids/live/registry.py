@@ -41,10 +41,17 @@ def param_change(active: Bundle, cand: Bundle) -> float | None:
     return (num / den) ** 0.5 if den else None
 
 
-def gate_checks(active: Bundle, cand: Bundle, canary: tuple[pl.DataFrame, np.ndarray], recent: pl.DataFrame | None,
-                cfg: dict) -> dict:
+def gate_checks(
+    active: Bundle,
+    cand: Bundle,
+    canary: tuple[pl.DataFrame, np.ndarray],
+    recent: pl.DataFrame | None,
+    cfg: dict,
+    anchor: Bundle | None = None,
+) -> dict:
     """The promotion checks: the Build Guide's three (canary DR, parameter change, predicted attack rate) plus canary
-    FPR when configured. Each: value, limit, passed (None = not applicable)."""
+    FPR when configured. When `anchor` (the original baseline model) is provided, canary checks also anchor against
+    it (C17 finding: prevents multi-step frog-boiling erosion across repeated adaptations)."""
     Xc, yc = canary
     att = yc == 1
 
@@ -55,19 +62,27 @@ def gate_checks(active: Bundle, cand: Bundle, canary: tuple[pl.DataFrame, np.nda
         return float(np.mean(b.predict(Xc[np.flatnonzero(~att)]))) if (~att).any() else float("nan")
 
     dr_a, dr_c = dr(active), dr(cand)
-    out = {"canary_dr": {"value": dr_c, "active": dr_a, "limit": cfg["canary_dr_ratio"] * dr_a,
-                         "passed": bool(dr_c >= cfg["canary_dr_ratio"] * dr_a),
+    dr_orig = dr(anchor) if anchor is not None else None
+    ref_dr = max(dr_a, dr_orig) if dr_orig is not None else dr_a
+    lim_dr = cfg["canary_dr_ratio"] * ref_dr
+    out = {"canary_dr": {"value": dr_c, "active": dr_a, "limit": lim_dr,
+                         **({"anchor": dr_orig} if dr_orig is not None else {}),
+                         "passed": bool(dr_c >= lim_dr),
                          "note": f"candidate DR on {int(att.sum())} fixed source-test attacks >= "
-                                 f"{cfg['canary_dr_ratio']} x active"}}
+                                 f"{cfg['canary_dr_ratio']} x max(active, original)"}}
     if "canary_fpr_factor" in cfg:
         # added in C14 (not in the Build Guide list): the mirror image of canary_dr. canary_dr catches a candidate
         # that goes silent; this catches one that floods analysts. The C14 walkthrough's label-free candidates
         # built on segment B passed every Build Guide gate with canary FPR 14-41% (active 2.2%).
         fa, fc = fpr(active), fpr(cand)
-        lim = max(cfg["canary_fpr_factor"] * fa, fa + cfg["canary_fpr_abs"])
-        out["canary_fpr"] = {"value": fc, "active": fa, "limit": lim, "passed": bool(fc <= lim),
+        fa_orig = fpr(anchor) if anchor is not None else None
+        ref_fpr = min(fa, fa_orig) if fa_orig is not None else fa
+        lim = max(cfg["canary_fpr_factor"] * ref_fpr, ref_fpr + cfg["canary_fpr_abs"])
+        out["canary_fpr"] = {"value": fc, "active": fa, "limit": lim,
+                             **({"anchor": fa_orig} if fa_orig is not None else {}),
+                             "passed": bool(fc <= lim),
                              "note": f"candidate FPR on {int((~att).sum())} fixed source-test benign flows <= "
-                                     f"max({cfg['canary_fpr_factor']} x active, active + {cfg['canary_fpr_abs']})"}
+                                     f"max({cfg['canary_fpr_factor']} x min(active, original), min + {cfg['canary_fpr_abs']})"}
     pc = param_change(active, cand)
     out["param_change"] = {"value": pc, "limit": cfg["max_param_change"],
                            "passed": None if pc is None else bool(pc <= cfg["max_param_change"]),
@@ -131,8 +146,10 @@ class Registry:
             b.meta["version"] = version
             d = b.save(self.candidates_dir / slug(version))
             self.bundles[str(d)] = b
+            extra = {k: b.meta[k] for k in ("labels_used", "budget_attacks", "budget_benign", "threshold_source")
+                     if k in b.meta}
             self.state["candidate"] = {"version": version, "path": str(d), "since": time.time(), "action": action,
-                                       "created_by": created_by, "gates": gates}
+                                       "created_by": created_by, "gates": gates, **extra}
             self._save()
             return version
 

@@ -332,3 +332,23 @@ def test_live_config_enables_auth_by_default():
 
     cfg = config.load(paths.CONFIGS / "live.yaml")
     assert cfg["auth"]["enabled"] is True
+
+
+def test_gate_checks_anchor_prevents_gradual_erosion(parts):
+    """C17 frog-boiling defense: a candidate passing against an already-eroded active model is blocked by anchor."""
+    bundle_dir, src, _ = parts
+    orig = Bundle.load(bundle_dir)
+    Xc, yc = src.canary
+    scores = np.sort(orig.score(Xc[np.flatnonzero(yc == 1)]))
+    # Pick thresholds so orig DR ~0.95, active DR ~0.87, cand DR ~0.80:
+    # 0.80 >= 0.9 * 0.87 (passes per-step check) BUT 0.80 < 0.9 * 0.95 (caught by original anchor!)
+    active = Bundle.load(bundle_dir)
+    active.threshold = float(scores[int(0.13 * len(scores))])
+    cand = Bundle.load(bundle_dir)
+    cand.threshold = float(scores[int(0.20 * len(scores))])
+    X, _ = _domain(1000, 1.0, 5)
+    g_unanchored = reg.gate_checks(active, cand, src.canary, X, _cfg_gates())
+    assert g_unanchored["canary_dr"]["passed"] is True
+    g_anchored = reg.gate_checks(active, cand, src.canary, X, _cfg_gates(), anchor=orig)
+    assert g_anchored["canary_dr"]["passed"] is False and not g_anchored["all_passed"]
+    assert g_anchored["canary_dr"]["anchor"] == pytest.approx(float(np.mean(orig.predict(Xc[np.flatnonzero(yc == 1)]))))

@@ -243,12 +243,18 @@ def adapt_page() -> None:
             g = cand.get("gates", {})
             st.markdown(f"`{cand['version']}`  \nbuilt by **{cand.get('created_by')}** with **{cand.get('action')}** "
                         f"at {ts(cand['since'])}")
+            if cand.get("budget_attacks") is not None and cand.get("budget_benign") is not None:
+                n_att, n_ben = cand["budget_attacks"], cand["budget_benign"]
+                st.caption(f"Labelled sample: **{n_ben}** benign, **{n_att}** attack")
+                if n_ben < 10 or n_att < 5:
+                    st.warning(f"Skewed sample in the recent buffer ({n_ben} benign, {n_att} attack): "
+                               "threshold fell back to source validation to avoid class-imbalance collapse.")
             rows = []
             for name, v in g.items():
                 if not isinstance(v, dict):
                     continue
                 rows.append({"check": name, "candidate": fmt(v.get("value")), "active": fmt(v.get("active")),
-                             "limit": fmt(v.get("limit")),
+                             "original": fmt(v.get("anchor")), "limit": fmt(v.get("limit")),
                              "result": {True: "✅ pass", False: "❌ fail", None: "– n/a"}[v.get("passed")]})
             st.dataframe(pl.DataFrame(rows), hide_index=True, width="stretch")
             if g.get("all_passed"):

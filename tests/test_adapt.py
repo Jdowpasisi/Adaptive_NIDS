@@ -166,3 +166,16 @@ def test_fewshot_without_attacks_in_budget_rethresholds_on_source_val(setup):
     assert "source validation" in nb.meta["threshold_source"]
     Xv, yv = ctx.src_val
     assert metrics.rates(yv, nb.score(Xv), nb.threshold)[1] >= 0.94
+
+
+def test_fewshot_skewed_buffer_respects_min_benign(setup):
+    """When a live buffer is an attack flood with too few benign flows, fall back to source-val thresholding."""
+    from dataclasses import replace
+
+    b, ctx = setup
+    y_flood = np.ones(ctx.tgt_pool.height, dtype=int)
+    y_flood[:5] = 0
+    skewed = replace(ctx, params={"pool_labels": y_flood, "min_benign": 10})
+    nb = adapt.get("fewshot", budget=50, rule="random", epochs=5).adapt(b, skewed)
+    assert nb.meta["budget_benign"] < 10
+    assert "source validation" in nb.meta["threshold_source"]

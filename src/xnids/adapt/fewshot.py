@@ -61,21 +61,25 @@ class FewShotAdapter(Adapter):
         idx = select(bundle, ctx.tgt_pool, p["budget"], p["rule"], ctx.seed, ctx.src_train[0])
         oracle = ctx.params["pool_labels"]               # an array, or a callable idx -> labels (an analyst)
         Xl, yl = ctx.tgt_pool[idx], np.asarray(oracle(idx) if callable(oracle) else np.asarray(oracle)[idx])
+        n_att, n_ben = int(yl.sum()), int((yl == 0).sum())
+        min_ben = int(ctx.params.get("min_benign", p.get("min_benign", 0)))
         b = self.clone(bundle, f"fewshot_{p['rule']}_{p['budget']}", labels_used=int(len(idx)),
-                       budget_attacks=int(yl.sum()))
+                       budget_attacks=n_att, budget_benign=n_ben)
         if isinstance(b.model, MLP):
             self._finetune_mlp(b, Xl, yl, p, ctx.seed)
         else:
             self._retrain(b, ctx, Xl, yl, p)
-        if yl.sum() >= p["min_attacks"]:
+        if n_att >= p["min_attacks"] and n_ben >= min_ben:
             b.threshold = metrics.threshold_at_dr(yl, b.score(Xl), ctx.target_dr)
-            b.meta["threshold_source"] = f"re-picked on the {len(idx)}-flow labelled budget ({int(yl.sum())} attacks)"
+            b.meta["threshold_source"] = f"re-picked on the {len(idx)}-flow labelled budget ({n_att} attacks, {n_ben} benign)"
         else:
             # the model was fine-tuned / retrained, so the frozen source threshold no longer matches its score scale
             # (C14: a retrained XGBoost alerted on every flow); re-pick on SOURCE validation, as CORAL / DANN do.
             # Before 9 Oct 2026 the frozen threshold was kept here (C10 v2 rows with < min_attacks budget attacks).
             self.rethreshold_on_source_val(b, ctx)
-            b.meta["threshold_source"] = "source validation (re-picked after adaptation: too few attacks in budget)"
+            b.meta["threshold_source"] = (
+                f"source validation (re-picked after adaptation: skewed budget {n_att} attacks, {n_ben} benign)"
+            )
         return b
 
     @staticmethod
