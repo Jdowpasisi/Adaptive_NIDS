@@ -242,6 +242,7 @@ class DetectorService:
             oracle = self.oracle
             ctx_params["pool_labels"] = lambda idx: oracle([keys[i] for i in idx])
             ctx_params["min_benign"] = int(self.cfg.get("min_budget_benign", 10))
+            ctx_params["threshold_mode"] = self.cfg.get("threshold_mode", "min_source")
         src = self.source
         ctx = AdaptContext(src.train, src.val, pool, seed=seed, params=ctx_params)
         active = self.registry.get("active")
@@ -255,7 +256,11 @@ class DetectorService:
             self.store.log("adapt_failed", actor, self.registry.version("active"), reason=action,
                            error=repr(e), **auth_d)
             raise ServiceError(f"{action} failed: {e!r}") from e
-        gates = gate_checks(active, cand, src.canary, recent, self.cfg["gates"], anchor=self.registry.get("original"))
+        emp_rate = (cand.meta["budget_attacks"] / cand.meta["labels_used"]) if cand.meta.get("labels_used") else None
+        gates = gate_checks(
+            active, cand, src.canary, recent, self.cfg["gates"],
+            anchor=self.registry.get("original"), emp_rate=emp_rate,
+        )
         cand.meta.update({"adapted_on_rows": pool.height, "action": action, "adapt_seconds": time.time() - t0})
         v = self.registry.set_candidate(cand, gates, actor, action)
         self.store.log("adapt", actor, self.registry.version("active"), v, reason=action,

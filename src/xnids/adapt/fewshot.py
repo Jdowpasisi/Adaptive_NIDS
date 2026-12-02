@@ -70,8 +70,19 @@ class FewShotAdapter(Adapter):
         else:
             self._retrain(b, ctx, Xl, yl, p)
         if n_att >= p["min_attacks"] and n_ben >= min_ben:
-            b.threshold = metrics.threshold_at_dr(yl, b.score(Xl), ctx.target_dr)
-            b.meta["threshold_source"] = f"re-picked on the {len(idx)}-flow labelled budget ({n_att} attacks, {n_ben} benign)"
+            thr_tgt = metrics.threshold_at_dr(yl, b.score(Xl), ctx.target_dr)
+            if ctx.params.get("threshold_mode") == "min_source":
+                Xv, yv = ctx.src_val
+                thr_src = metrics.threshold_at_dr(yv, b.score(Xv), ctx.target_dr)
+                b.threshold = min(thr_tgt, thr_src)
+                b.meta["threshold_source"] = (
+                    f"min(budget={thr_tgt:.4f}, source_val={thr_src:.4f}) ({n_att} attacks, {n_ben} benign)"
+                )
+            else:
+                b.threshold = thr_tgt
+                b.meta["threshold_source"] = (
+                    f"re-picked on the {len(idx)}-flow labelled budget ({n_att} attacks, {n_ben} benign)"
+                )
         else:
             # the model was fine-tuned / retrained, so the frozen source threshold no longer matches its score scale
             # (C14: a retrained XGBoost alerted on every flow); re-pick on SOURCE validation, as CORAL / DANN do.

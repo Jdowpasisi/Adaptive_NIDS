@@ -48,6 +48,7 @@ def gate_checks(
     recent: pl.DataFrame | None,
     cfg: dict,
     anchor: Bundle | None = None,
+    emp_rate: float | None = None,
 ) -> dict:
     """The promotion checks: the Build Guide's three (canary DR, parameter change, predicted attack rate) plus canary
     FPR when configured. When `anchor` (the original baseline model) is provided, canary checks also anchor against
@@ -92,8 +93,17 @@ def gate_checks(
         ra, rc = float(np.mean(active.predict(recent))), float(np.mean(cand.predict(recent)))
         lo, hi = cfg["attack_rate"]
         k = cfg["max_rate_ratio"]
-        ok = lo <= rc <= hi and (ra == 0 or (ra / k <= rc <= ra * k))
-        out["attack_rate"] = {"value": rc, "active": ra, "limit": [lo, hi], "ratio_limit": k, "passed": bool(ok),
+        if emp_rate is None:
+            hi_eff = hi
+            ok = lo <= rc <= hi_eff and (ra == 0 or (ra / k <= rc <= ra * k))
+        else:
+            hi_eff = max(hi, min(0.99, emp_rate + 0.05))
+            ref_lo = min(ra, emp_rate) if ra > 0 else emp_rate
+            ref_hi = max(ra, emp_rate)
+            ok = lo <= rc <= hi_eff and (ref_hi == 0 or (ref_lo / k <= rc <= ref_hi * k))
+        out["attack_rate"] = {"value": rc, "active": ra, "limit": [lo, hi_eff], "ratio_limit": k,
+                              **({"empirical": emp_rate} if emp_rate is not None else {}),
+                              "passed": bool(ok),
                               "note": f"predicted attack share on the {recent.height} buffered flows"}
     else:
         out["attack_rate"] = {"value": None, "passed": None, "note": "no buffered flows"}

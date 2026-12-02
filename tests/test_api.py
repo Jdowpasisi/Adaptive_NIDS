@@ -352,3 +352,19 @@ def test_gate_checks_anchor_prevents_gradual_erosion(parts):
     g_anchored = reg.gate_checks(active, cand, src.canary, X, _cfg_gates(), anchor=orig)
     assert g_anchored["canary_dr"]["passed"] is False and not g_anchored["all_passed"]
     assert g_anchored["canary_dr"]["anchor"] == pytest.approx(float(np.mean(orig.predict(Xc[np.flatnonzero(yc == 1)]))))
+
+
+def test_gate_checks_emp_rate_allows_recovered_flood_and_blocks_hallucination(parts):
+    bundle_dir, src, _ = parts
+    active = Bundle.load(bundle_dir)
+    active.threshold = 0.99                                    # active is nearly blind on the new flood (low ra)
+    cand = Bundle.load(bundle_dir)
+    X_flood, _ = _domain(1000, 1.0, 5)
+    # Force cand to flag ~88% of X_flood while keeping canary clean
+    cand.threshold = float(np.quantile(cand.score(X_flood), 0.12))
+    g_unlabelled = reg.gate_checks(active, cand, src.canary, X_flood, _cfg_gates())
+    assert g_unlabelled["attack_rate"]["passed"] is False      # unlabelled runaway blocked vs blind active
+    g_benign_sample = reg.gate_checks(active, cand, src.canary, X_flood, _cfg_gates(), emp_rate=0.05)
+    assert g_benign_sample["attack_rate"]["passed"] is False   # hallucination blocked when sample is 5% attacks
+    g_flood_sample = reg.gate_checks(active, cand, src.canary, X_flood, _cfg_gates(), emp_rate=0.88)
+    assert g_flood_sample["attack_rate"]["passed"] is True     # matches verified 88% empirical flood rate

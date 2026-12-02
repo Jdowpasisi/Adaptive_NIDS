@@ -179,3 +179,19 @@ def test_fewshot_skewed_buffer_respects_min_benign(setup):
     nb = adapt.get("fewshot", budget=50, rule="random", epochs=5).adapt(b, skewed)
     assert nb.meta["budget_benign"] < 10
     assert "source validation" in nb.meta["threshold_source"]
+
+
+def test_fewshot_min_source_threshold_mode(setup):
+    """Live threshold_mode='min_source' preserves >=95% source DR even when target attacks are easier."""
+    from dataclasses import replace
+
+    from xnids.eval import metrics
+
+    b, ctx = setup
+    # Shift target attacks so they score higher than source attacks -> budget-only thr would drop source DR
+    Xt_easy = ctx.tgt_pool.with_columns((pl.col("a") + 5.0).alias("a"))
+    c2 = replace(ctx, tgt_pool=Xt_easy, params={**ctx.params, "min_benign": 5, "threshold_mode": "min_source"})
+    nb = adapt.get("fewshot", budget=50, rule="random", epochs=5).adapt(b, c2)
+    assert nb.meta["threshold_source"].startswith("min(")
+    Xv, yv = ctx.src_val
+    assert metrics.rates(yv, nb.score(Xv), nb.threshold)[1] >= 0.94
